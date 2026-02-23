@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Quiz Master</title>
+    <link rel="icon" href="./download.jpg"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(270deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 800% 800%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-size: 3em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), 0 0 10px rgba(255, 255, 255, 0.3); }
+            to { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.5); }
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2em;
+        }
+
+        /* Daily Info Card */
+        .daily-info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .daily-info {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .daily-date {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .questions-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-circle {
+            width: 60px;
+            height: 60px;
+            position: relative;
+        }
+
+        .progress-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-circle-bg {
+            fill: none;
+            stroke: #e0e0e0;
+            stroke-width: 5;
+        }
+
+        .progress-circle-fill {
+            fill: none;
+            stroke: #4caf50;
+            stroke-width: 5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .stat-card:hover::before {
+            animation: shine 0.5s ease;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+            animation: countUp 0.5s ease;
+        }
+
+        @keyframes countUp {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Category Selector */
+        .category-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .category-btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        /* Quiz Area */
+        .quiz-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInScale 0.6s ease;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .quiz-area::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .quiz-area:hover::before {
+            opacity: 0.3;
+        }
+
+        /* Question Header */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .timer-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-bg {
+            fill: none;
+            stroke: #e0e0e0;
+            stroke-width: 6;
+        }
+
+        .timer-fill {
+            fill: none;
+            stroke: #4caf50;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .timer-text.warning {
+            color: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        .timer-text.danger {
+            color: #f44336;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Question Text */
+        .question-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            position: relative;
+            animation: slideInLeft 0.6s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .code-snippet {
+            display: inline-block;
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 0 5px;
+        }
+
+        /* Options */
+        .options-container {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: scale(1.02);
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(139, 195, 74, 0.2));
+            animation: correctBounce 0.6s ease;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.2), rgba(239, 83, 80, 0.2));
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctBounce {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.05) rotate(2deg); }
+            75% { transform: scale(1.05) rotate(-2deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .option-letter {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover .option-letter {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        /* Explanation */
+        .explanation {
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.5s ease;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: #f57c00;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .explanation-text {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-hint:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 25px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Success Particles */
+        .success-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFly 1s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            to {
+                transform: translate(var(--x), var(--y)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Daily Complete */
+        .daily-complete {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.3em;
+            display: none;
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-complete::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        .daily-complete.show {
+            display: block;
+            animation: bounceIn 0.8s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: rotate 2s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .daily-info-card {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+            
+            .option {
+                padding: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="game-container">
+        <header>
+            <h1>🎯 Dynamic MCQ Quiz Master</h1>
+            <p class="subtitle">Visual Learning Experience • Questions Never Repeat!</p>
+        </header>
+
+        <div class="daily-info-card">
+            <div class="daily-info">
+                <div>📅 <span class="daily-date" id="daily-date">Today's Challenge</span></div>
+                <div>🔒 <strong>Questions Asked:</strong> <span id="asked-count">0</span>/50</div>
+            </div>
+            <div class="questions-progress">
+                <div class="progress-circle">
+                    <svg width="60" height="60">
+                        <circle class="progress-circle-bg" cx="30" cy="30" r="25"></circle>
+                        <circle class="progress-circle-fill" id="progress-circle" cx="30" cy="30" r="25"
+                                stroke-dasharray="157" stroke-dashoffset="157"></circle>
+                    </svg>
+                    <div class="progress-text" id="progress-percent">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="correct">0</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">Streak</div>
+            </div>
+        </div>
+
+        <div class="category-selector">
+            <button class="category-btn active" onclick="selectCategory('all')">🎯 All Topics</button>
+            <button class="category-btn" onclick="selectCategory('python')">🐍 Python</button>
+            <button class="category-btn" onclick="selectCategory('javascript')">⚡ JavaScript</button>
+            <button class="category-btn" onclick="selectCategory('basics')">📚 Basics</button>
+            <button class="category-btn" onclick="selectCategory('functions')">⚙️ Functions</button>
+            <button class="category-btn" onclick="selectCategory('data-types')">📦 Data Types</button>
+        </div>
+
+        <main class="quiz-area" id="quiz-area">
+            <div class="question-header">
+                <div class="question-number">Question <span id="question-num">1</span></div>
+                <div class="timer-container">
+                    <svg class="timer-svg" width="80" height="80">
+                        <circle class="timer-bg" cx="40" cy="40" r="35"></circle>
+                        <circle class="timer-fill" id="timer-fill" cx="40" cy="40" r="35"
+                                stroke-dasharray="220" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="timer-text" id="timer-text">30</div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-text" id="question-text">
+                    Loading amazing question...
+                </div>
+            </div>
+
+            <div class="options-container" id="options-container">
+                <!-- Options will be dynamically generated -->
+            </div>
+
+            <div class="explanation" id="explanation">
+                <div class="explanation-title">💡 Explanation:</div>
+                <div class="explanation-text" id="explanation-text"></div>
+            </div>
+        </main>
+
+        <div class="daily-complete" id="daily-complete">
+            <div class="trophy">🏆</div>
+            <h2>Congratulations!</h2>
+            <p>You've completed all 50 unique questions for today!</p>
+            <p>Come back tomorrow for a fresh set of challenges!</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">Submit Answer</button>
+            <button class="btn btn-secondary" id="next-btn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+            <button class="btn btn-secondary" onclick="skipQuestion()">Skip Question</button>
+            <button class="btn btn-hint" onclick="showHint()">💡 Hint (-5 pts)</button>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Question Bank
+        const questionBank = [
+            // Python Questions
+            {
+                id: 1,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'What is the correct file extension for Python files?',
+                options: ['.py', '.python', '.pt', '.pyth'],
+                correct: 0,
+                explanation: 'Python files use the .py extension. This is the standard convention recognized by Python interpreters and IDEs.',
+                hint: 'Think about the first two letters of "Python"'
+            },
+            {
+                id: 2,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'Which keyword is used to define a function in Python?',
+                options: ['function', 'def', 'func', 'define'],
+                correct: 1,
+                explanation: 'The "def" keyword is used to define functions in Python. It\'s short for "define".',
+                hint: 'It\'s short for "define"'
+            },
+            {
+                id: 3,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print(type(5))',
+                options: ['<class \'int\'>', '<class \'float\'>', '<class \'number\'>', '<class \'digit\'>'],
+                correct: 0,
+                explanation: '5 is an integer in Python, so type(5) returns <class \'int\'>.',
+                hint: '5 is a whole number without decimals'
+            },
+            {
+                id: 4,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'Which method is used to add an element to the end of a list?',
+                options: ['add()', 'append()', 'insert()', 'push()'],
+                correct: 1,
+                explanation: 'The append() method adds an element to the end of a list in Python.',
+                hint: 'Think about "appending" to a document'
+            },
+            {
+                id: 5,
+                category: 'python',
+                subcategory: 'loops',
+                question: 'How many times will this loop run?\nfor i in range(3):\n    print(i)',
+                options: ['2 times', '3 times', '4 times', 'Infinite'],
+                correct: 1,
+                explanation: 'range(3) generates numbers 0, 1, 2, so the loop runs exactly 3 times.',
+                hint: 'range(n) goes from 0 to n-1'
+            },
+            {
+                id: 6,
+                category: 'python',
+                subcategory: 'functions',
+                question: 'What does the return statement do in a function?',
+                options: ['Stops the function', 'Returns a value', 'Both A and B', 'Neither'],
+                correct: 2,
+                explanation: 'The return statement both stops the function execution and returns a value to the caller.',
+                hint: 'It does two things at once'
+            },
+            {
+                id: 7,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'Which symbol is used for comments in Python?',
+                options: ['//', '#', '/*', '<!--'],
+                correct: 1,
+                explanation: 'Python uses the # symbol for single-line comments. For multi-line comments, you can use triple quotes.',
+                hint: 'It\'s a single character on the keyboard'
+            },
+            {
+                id: 8,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the result of: "Hello" + " World"?',
+                options: ['"Hello World"', '"Hello" + " World"', 'Error', 'None'],
+                correct: 0,
+                explanation: 'The + operator concatenates strings in Python, combining them into one string.',
+                hint: 'Strings can be added together like numbers'
+            },
+            {
+                id: 9,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'Which of these is immutable in Python?',
+                options: ['List', 'Dictionary', 'Tuple', 'Set'],
+                correct: 2,
+                explanation: 'Tuples are immutable - they cannot be changed after creation. Lists, dictionaries, and sets are mutable.',
+                hint: 'Think about something that can\'t be changed once created'
+            },
+            {
+                id: 10,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'What is the output of: print(bool(0))',
+                options: ['True', 'False', '0', 'Error'],
+                correct: 1,
+                explanation: 'In Python, 0 is considered False. All non-zero numbers are True.',
+                hint: 'Zero is falsy in Python'
+            },
+            {
+                id: 11,
+                category: 'python',
+                subcategory: 'loops',
+                question: 'Which loop is guaranteed to execute at least once?',
+                options: ['for loop', 'while loop', 'do-while loop', 'None of the above'],
+                correct: 3,
+                explanation: 'Python doesn\'t have a do-while loop, so none of these are guaranteed to execute at least once.',
+                hint: 'Python doesn\'t have this type of loop'
+            },
+            {
+                id: 12,
+                category: 'python',
+                subcategory: 'functions',
+                question: 'What is a lambda function in Python?',
+                options: ['A regular function', 'An anonymous function', 'A recursive function', 'A class method'],
+                correct: 1,
+                explanation: 'Lambda functions are anonymous functions defined with the lambda keyword. They can have any number of arguments but only one expression.',
+                hint: 'Anonymous means without a name'
+            },
+            {
+                id: 13,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'What does PEP 8 refer to?',
+                options: ['Python Enhancement Proposal', 'Python Error Protocol', 'Python Encoding Standard', 'Python Execution Plan'],
+                correct: 0,
+                explanation: 'PEP 8 is the Python style guide for writing clean, readable code. It provides guidelines and best practices.',
+                hint: 'It\'s about coding style and conventions'
+            },
+            {
+                id: 14,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print(2 ** 3)',
+                options: ['6', '8', '9', 'Error'],
+                correct: 1,
+                explanation: '** is the exponentiation operator in Python. 2**3 = 2*2*2 = 8.',
+                hint: '** means "to the power of"'
+            },
+            {
+                id: 15,
+                category: 'python',
+                subcategory: 'functions',
+                question: 'What is *args in Python?',
+                options: ['A special variable', 'Arbitrary arguments', 'A keyword argument', 'A default argument'],
+                correct: 1,
+                explanation: '*args allows a function to accept any number of positional arguments. The arguments are passed as a tuple.',
+                hint: 'It stands for "arguments"'
+            },
+            // JavaScript Questions
+            {
+                id: 16,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'Which keyword is used to declare a variable in JavaScript?',
+                options: ['var', 'let', 'const', 'All of the above'],
+                correct: 3,
+                explanation: 'JavaScript supports var, let, and const for variable declaration. Each has different scoping rules.',
+                hint: 'There are multiple ways to declare variables'
+            },
+            {
+                id: 17,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'How do you write "Hello World" in an alert box?',
+                options: ['alertBox("Hello World")', 'msg("Hello World")', 'alert("Hello World")', 'prompt("Hello World")'],
+                correct: 2,
+                explanation: 'The alert() function displays an alert box with a message in JavaScript.',
+                hint: 'Think about alerting someone'
+            },
+            {
+                id: 18,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the correct way to check if a variable is an array?',
+                options: ['typeof arr === "array"', 'arr.isArray()', 'Array.isArray(arr)', 'arr instanceof Array'],
+                correct: 2,
+                explanation: 'Array.isArray() is the most reliable way to check if a value is an array in JavaScript.',
+                hint: 'Use the Array constructor'
+            },
+            {
+                id: 19,
+                category: 'javascript',
+                subcategory: 'functions',
+                question: 'How do you create a function in JavaScript?',
+                options: ['function = myFunction() {}', 'function myFunction() {}', 'def myFunction() {}', 'create myFunction() {}'],
+                correct: 1,
+                explanation: 'Functions are declared using the "function" keyword followed by the function name in JavaScript.',
+                hint: 'Start with the "function" keyword'
+            },
+            {
+                id: 20,
+                category: 'javascript',
+                subcategory: 'loops',
+                question: 'How do you start a for loop in JavaScript?',
+                options: ['for (i = 0; i <= 5)', 'for i = 0 to 5', 'for (i = 0; i <= 5; i++)', 'for (i <= 5; i++)'],
+                correct: 2,
+                explanation: 'JavaScript for loops use: for (initialization; condition; increment) syntax.',
+                hint: 'You need to specify start, end, and increment'
+            },
+            {
+                id: 21,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the result of: typeof null',
+                options: ['"null"', '"undefined"', '"object"', '"None"'],
+                correct: 2,
+                explanation: 'In JavaScript, typeof null returns "object" - this is a known bug that\'s maintained for backward compatibility.',
+                hint: 'This is a famous JavaScript quirk'
+            },
+            {
+                id: 22,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'Which method removes the last element from an array?',
+                options: ['pop()', 'push()', 'shift()', 'unshift()'],
+                correct: 0,
+                explanation: 'The pop() method removes and returns the last element of an array in JavaScript.',
+                hint: 'Think about popping something off the top'
+            },
+            {
+                id: 23,
+                category: 'javascript',
+                subcategory: 'functions',
+                question: 'What does "===" mean in JavaScript?',
+                options: ['Equal', 'Equal value and type', 'Not equal', 'Assignment'],
+                correct: 1,
+                explanation: '=== checks for both value and type equality (strict equality). It doesn\'t do type coercion.',
+                hint: 'It\'s stricter than regular equality'
+            },
+            {
+                id: 24,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the result of: [] + []',
+                options: ['[]', '[[]]', '""', 'Error'],
+                correct: 2,
+                explanation: 'When adding two arrays, JavaScript converts them to strings, resulting in an empty string.',
+                hint: 'Arrays get converted to strings before addition'
+            },
+            {
+                id: 25,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'How do you declare a constant in JavaScript?',
+                options: ['constant', 'const', 'var', 'let'],
+                correct: 1,
+                explanation: 'The const keyword is used to declare constants in JavaScript. The value cannot be reassigned.',
+                hint: 'It\'s short for constant'
+            },
+            {
+                id: 26,
+                category: 'javascript',
+                subcategory: 'functions',
+                question: 'What is a callback function?',
+                options: ['A function that calls another function', 'A function passed as an argument', 'A recursive function', 'A main function'],
+                correct: 1,
+                explanation: 'A callback is a function passed as an argument to another function, which is then invoked inside the outer function.',
+                hint: 'It\'s "called back" later'
+            },
+            {
+                id: 27,
+                category: 'javascript',
+                subcategory: 'loops',
+                question: 'Which method iterates over array elements?',
+                options: ['array.loop()', 'array.each()', 'array.forEach()', 'array.iterate()'],
+                correct: 2,
+                explanation: 'The forEach() method executes a provided function once for each array element.',
+                hint: 'For "each" element'
+            },
+            {
+                id: 28,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'What is the DOM in JavaScript?',
+                options: ['Document Object Model', 'Data Object Management', 'Dynamic Object Method', 'Document Order Method'],
+                correct: 0,
+                explanation: 'The DOM (Document Object Model) represents the structure of HTML documents as a tree of objects.',
+                hint: 'It represents the document structure'
+            },
+            {
+                id: 29,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the result of: 3 + "3"',
+                options: ['6', '"33"', 'Error', 'NaN'],
+                correct: 1,
+                explanation: 'When adding a number and string, JavaScript converts the number to a string and concatenates them.',
+                hint: 'String concatenation happens when mixing types'
+            },
+            {
+                id: 30,
+                category: 'javascript',
+                subcategory: 'functions',
+                question: 'What is an arrow function?',
+                options: ['A function that returns an arrow', 'A shorter function syntax', 'A function that points to something', 'A debugging function'],
+                correct: 1,
+                explanation: 'Arrow functions provide a shorter syntax for writing functions and lexically bind the this value.',
+                hint: 'It uses => syntax'
+            },
+            // Additional Questions for variety
+            {
+                id: 31,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'How do you create a variable in Python?',
+                options: ['var x = 5', 'x = 5', 'declare x = 5', 'variable x = 5'],
+                correct: 1,
+                explanation: 'In Python, you simply assign a value to a name to create a variable: x = 5',
+                hint: 'No special keyword needed'
+            },
+            {
+                id: 32,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print(10 // 3)',
+                options: ['3.33', '3', '4', 'Error'],
+                correct: 1,
+                explanation: 'The // operator performs floor division, returning the integer part of the division.',
+                hint: 'Floor division rounds down'
+            },
+            {
+                id: 33,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'How do you write a multi-line comment in JavaScript?',
+                options: ['// Comment', '# Comment', '/* Comment */', '<!-- Comment -->'],
+                correct: 2,
+                explanation: 'JavaScript uses /* */ for multi-line comments, similar to many C-style languages.',
+                hint: 'It starts with /* and ends with */'
+            },
+            {
+                id: 34,
+                category: 'python',
+                subcategory: 'functions',
+                question: 'What is **kwargs in Python?',
+                options: ['Keyword arguments', 'Power arguments', 'Key-value arguments', 'Special arguments'],
+                correct: 2,
+                explanation: '**kwargs allows a function to accept any number of keyword arguments, passed as a dictionary.',
+                hint: 'It stands for "keyword arguments"'
+            },
+            {
+                id: 35,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the result of: typeof undefined',
+                options: ['"undefined"', '"null"', '"object"', '"error"'],
+                correct: 0,
+                explanation: 'typeof undefined correctly returns "undefined" in JavaScript.',
+                hint: 'It returns what it is'
+            },
+            {
+                id: 36,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'Which statement is used to exit a loop early?',
+                options: ['exit', 'break', 'stop', 'end'],
+                correct: 1,
+                explanation: 'The break statement is used to exit a loop prematurely in Python.',
+                hint: 'Think about breaking out of something'
+            },
+            {
+                id: 37,
+                category: 'javascript',
+                subcategory: 'loops',
+                question: 'Which loop runs while a condition is true?',
+                options: ['for', 'while', 'do-while', 'loop'],
+                correct: 1,
+                explanation: 'The while loop continues to execute as long as the specified condition is true.',
+                hint: 'It checks the condition first'
+            },
+            {
+                id: 38,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print(len("Hello"))',
+                options: ['4', '5', '6', 'Error'],
+                correct: 1,
+                explanation: 'len() returns the number of characters in a string. "Hello" has 5 characters.',
+                hint: 'Count the letters'
+            },
+            {
+                id: 39,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'What is the result of: 0 == "0"',
+                options: ['true', 'false', 'error', 'undefined'],
+                correct: 0,
+                explanation: 'The == operator does type coercion, converting the string "0" to number 0, so they are equal.',
+                hint: 'Type coercion happens with =='
+            },
+            {
+                id: 40,
+                category: 'python',
+                subcategory: 'loops',
+                question: 'What does the continue statement do?',
+                options: ['Stops the loop', 'Skips to next iteration', 'Restarts the loop', 'Exits the program'],
+                correct: 1,
+                explanation: 'The continue statement skips the rest of the current iteration and moves to the next iteration.',
+                hint: 'It continues with the next iteration'
+            },
+            {
+                id: 41,
+                category: 'javascript',
+                subcategory: 'functions',
+                question: 'How do you declare a function in ES6?',
+                options: ['function myFunc() {}', 'let myFunc = () => {}', 'Both A and B', 'None'],
+                correct: 2,
+                explanation: 'ES6 supports both traditional function declarations and arrow functions.',
+                hint: 'ES6 introduced arrow functions'
+            },
+            {
+                id: 42,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print([1, 2, 3] * 2)',
+                options: ['[2, 4, 6]', '[1, 2, 3, 1, 2, 3]', 'Error', '[1, 2, 3]'],
+                correct: 1,
+                explanation: 'Multiplying a list by an integer repeats the list that many times.',
+                hint: 'It repeats the list'
+            },
+            {
+                id: 43,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is NaN in JavaScript?',
+                options: ['Not a Number', 'Null and Null', 'No Action Needed', 'New Array Node'],
+                correct: 0,
+                explanation: 'NaN stands for "Not a Number" and is a special value representing an invalid number.',
+                hint: 'It means the value is not a valid number'
+            },
+            {
+                id: 44,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'How do you check if a key exists in a dictionary?',
+                options: ['key in dict', 'dict.has(key)', 'dict.contains(key)', 'dict.exists(key)'],
+                correct: 0,
+                explanation: 'The "in" operator is used to check if a key exists in a dictionary.',
+                hint: 'Use the "in" operator'
+            },
+            {
+                id: 45,
+                category: 'javascript',
+                subcategory: 'basics',
+                question: 'What is the result of: 3 === "3"',
+                options: ['true', 'false', 'error', 'undefined'],
+                correct: 1,
+                explanation: '=== checks for strict equality without type coercion. 3 (number) !== "3" (string).',
+                hint: 'Different types mean not equal'
+            },
+            {
+                id: 46,
+                category: 'python',
+                subcategory: 'functions',
+                question: 'What is a decorator in Python?',
+                options: ['A function that modifies another function', 'A design pattern', 'A class method', 'A type hint'],
+                correct: 0,
+                explanation: 'A decorator is a function that takes another function and extends its behavior without modifying it.',
+                hint: 'It decorates or enhances a function'
+            },
+            {
+                id: 47,
+                category: 'javascript',
+                subcategory: 'data-types',
+                question: 'What is the result of: typeof function(){}',
+                options: ['"function"', '"object"', '"undefined"', '"method"'],
+                correct: 0,
+                explanation: 'typeof a function returns "function" in JavaScript.',
+                hint: 'Functions are a special type'
+            },
+            {
+                id: 48,
+                category: 'python',
+                subcategory: 'data-types',
+                question: 'What is the output of: print(set([1, 2, 2, 3]))',
+                options: ['[1, 2, 2, 3]', '{1, 2, 3}', '{1, 2, 2, 3}', 'Error'],
+                correct: 1,
+                explanation: 'Sets automatically remove duplicate elements, so [1, 2, 2, 3] becomes {1, 2, 3}.',
+                hint: 'Sets don\'t allow duplicates'
+            },
+            {
+                id: 49,
+                category: 'javascript',
+                subcategory: 'loops',
+                question: 'What does the break statement do in a loop?',
+                options: ['Pauses the loop', 'Exits the loop', 'Skips an iteration', 'Restarts the loop'],
+                correct: 1,
+                explanation: 'The break statement immediately exits the loop it\'s in.',
+                hint: 'It breaks out of the loop'
+            },
+            {
+                id: 50,
+                category: 'python',
+                subcategory: 'basics',
+                question: 'What is the output of: print(not True)',
+                options: ['True', 'False', 'Error', 'None'],
+                correct: 1,
+                explanation: 'The "not" operator inverts a boolean value. not True = False.',
+                hint: 'It inverts the truth value'
+            }
+        ];
+
+        // Game State
+        let gameState = {
+            currentQuestion: null,
+            currentQuestionIndex: 0,
+            score: 0,
+            correct: 0,
+            total: 0,
+            streak: 0,
+            bestStreak: 0,
+            selectedOption: null,
+            timer: null,
+            timeLeft: 30,
+            askedQuestions: new Set(),
+            category: 'all',
+            hintsUsed: 0,
+            today: new Date().toDateString(),
+            sessionQuestions: []
+        };
+
+        // Initialize game
+        function initGame() {
+            createParticles();
+            loadGameState();
+            updateDailyInfo();
+            updateStats();
+            if (gameState.askedQuestions.size < 50) {
+                loadNextQuestion();
+            } else {
+                showDailyComplete();
+            }
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('dynamicMCQState');
+            if (saved) {
+                const savedState = JSON.parse(saved);
+                const today = new Date().toDateString();
+                
+                if (savedState.today === today) {
+                    gameState = { 
+                        ...gameState, 
+                        ...savedState,
+                        askedQuestions: new Set(savedState.askedQuestions || [])
+                    };
+                } else {
+                    // New day, reset progress
+                    gameState.askedQuestions.clear();
+                    gameState.today = today;
+                    gameState.sessionQuestions = [];
+                    saveGameState();
+                }
+            }
+        }
+
+        // Save game state
+        function saveGameState() {
+            const stateToSave = {
+                ...gameState,
+                askedQuestions: Array.from(gameState.askedQuestions)
+            };
+            localStorage.setItem('dynamicMCQState', JSON.stringify(stateToSave));
+        }
+
+        // Update daily info
+        function updateDailyInfo() {
+            const today = new Date();
+            document.getElementById('daily-date').textContent = today.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const askedCount = gameState.askedQuestions.size;
+            document.getElementById('asked-count').textContent = askedCount;
+            
+            // Update progress circle
+            const progress = (askedCount / 50) * 100;
+            const circumference = 2 * Math.PI * 25;
+            const offset = circumference - (progress / 100) * circumference;
+            
+            document.getElementById('progress-circle').style.strokeDashoffset = offset;
+            document.getElementById('progress-percent').textContent = Math.round(progress) + '%';
+        }
+
+        // Get next available question
+        function getNextQuestion() {
+            const availableQuestions = questionBank.filter(q => 
+                !gameState.askedQuestions.has(q.id)
+            );
+            
+            if (availableQuestions.length === 0) {
+                return null;
+            }
+            
+            // Filter by category if not 'all'
+            let filtered = availableQuestions;
+            if (gameState.category !== 'all') {
+                filtered = availableQuestions.filter(q => 
+                    q.category === gameState.category || q.subcategory === gameState.category
+                );
+                
+                // If no questions in category, use all available
+                if (filtered.length === 0) {
+                    filtered = availableQuestions;
+                }
+            }
+            
+            // Random selection from filtered questions
+            const randomIndex = Math.floor(Math.random() * filtered.length);
+            return filtered[randomIndex];
+        }
+
+        // Load next question with animations
+        function loadNextQuestion() {
+            if (gameState.askedQuestions.size >= 50) {
+                showDailyComplete();
+                return;
+            }
+            
+            const question = getNextQuestion();
+            if (!question) {
+                showDailyComplete();
+                return;
+            }
+            
+            // Mark question as asked immediately
+            gameState.askedQuestions.add(question.id);
+            gameState.sessionQuestions.push(question.id);
+            gameState.currentQuestion = question;
+            gameState.currentQuestionIndex++;
+            gameState.selectedOption = null;
+            gameState.timeLeft = 30;
+            
+            // Animate question loading
+            const quizArea = document.getElementById('quiz-area');
+            quizArea.style.animation = 'none';
+            setTimeout(() => {
+                quizArea.style.animation = 'fadeInScale 0.6s ease';
+            }, 10);
+            
+            // Update UI with animations
+            document.getElementById('question-num').textContent = gameState.currentQuestionIndex;
+            
+            const questionText = document.getElementById('question-text');
+            questionText.style.animation = 'none';
+            setTimeout(() => {
+                questionText.innerHTML = formatQuestion(question.question);
+                questionText.style.animation = 'slideInLeft 0.6s ease';
+            }, 100);
+            
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('submit-btn').style.display = 'inline-block';
+            document.getElementById('next-btn').style.display = 'none';
+            
+            // Load options with staggered animation
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                setTimeout(() => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.onclick = () => selectOption(index);
+                    optionDiv.style.animation = `slideInLeft 0.5s ease ${index * 0.1}s both`;
+                    optionDiv.innerHTML = `
+                        <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                        <div class="option-text">${option}</div>
+                    `;
+                    optionsContainer.appendChild(optionDiv);
+                }, index * 100);
+            });
+            
+            // Start timer
+            startTimer();
+            updateDailyInfo();
+            saveGameState();
+        }
+
+        // Format question with code snippets
+        function formatQuestion(text) {
+            return text.replace(/`([^`]+)`/g, '<div class="code-snippet">$1</div>');
+        }
+
+        // Select option with visual feedback
+        function selectOption(index) {
+            if (gameState.selectedOption !== null) return;
+            
+            gameState.selectedOption = index;
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                if (i === index) {
+                    opt.classList.add('selected');
+                    // Add ripple effect
+                    createRipple(opt);
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        // Create ripple effect
+        function createRipple(element) {
+            const ripple = document.createElement('div');
+            ripple.style.position = 'absolute';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+            ripple.style.background = 'rgba(102, 126, 234, 0.5)';
+            ripple.style.borderRadius = '50%';
+            ripple.style.transform = 'translate(-50%, -50%)';
+            ripple.style.pointerEvents = 'none';
+            ripple.style.animation = 'ripple 0.6s ease-out';
+            
+            const rect = element.getBoundingClientRect();
+            ripple.style.left = '50%';
+            ripple.style.top = '50%';
+            
+            element.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Start timer with visual countdown
+        function startTimer() {
+            clearInterval(gameState.timer);
+            const timerFill = document.getElementById('timer-fill');
+            const timerText = document.getElementById('timer-text');
+            const circumference = 2 * Math.PI * 35;
+            
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerText.textContent = gameState.timeLeft;
+                
+                // Update timer circle
+                const progress = (30 - gameState.timeLeft) / 30;
+                const offset = circumference * progress;
+                timerFill.style.strokeDashoffset = offset;
+                
+                // Change color based on time left
+                timerText.classList.remove('warning', 'danger');
+                if (gameState.timeLeft <= 10) {
+                    timerText.classList.add('warning');
+                    timerFill.style.stroke = '#ff9800';
+                }
+                if (gameState.timeLeft <= 5) {
+                    timerText.classList.add('danger');
+                    timerFill.style.stroke = '#f44336';
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    submitAnswer();
+                }
+            }, 1000);
+        }
+
+        // Submit answer with animations
+        function submitAnswer() {
+            if (gameState.selectedOption === null) {
+                // Random answer if time's up
+                gameState.selectedOption = Math.floor(Math.random() * 4);
+            }
+            
+            clearInterval(gameState.timer);
+            gameState.total++;
+            
+            const isCorrect = gameState.selectedOption === gameState.currentQuestion.correct;
+            const options = document.querySelectorAll('.option');
+            
+            if (isCorrect) {
+                gameState.correct++;
+                gameState.score += 10;
+                gameState.streak++;
+                if (gameState.streak > gameState.bestStreak) {
+                    gameState.bestStreak = gameState.streak;
+                }
+                options[gameState.selectedOption].classList.add('correct');
+                createSuccessParticles(options[gameState.selectedOption]);
+                playSuccessAnimation();
+            } else {
+                gameState.streak = 0;
+                options[gameState.selectedOption].classList.add('incorrect');
+                options[gameState.currentQuestion.correct].classList.add('correct');
+                playErrorAnimation();
+            }
+            
+            // Show explanation with animation
+            setTimeout(() => {
+                document.getElementById('explanation-text').textContent = gameState.currentQuestion.explanation;
+                document.getElementById('explanation').classList.add('show');
+            }, 500);
+            
+            // Update buttons
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'inline-block';
+            
+            updateStats();
+            saveGameState();
+        }
+
+        // Create success particles
+        function createSuccessParticles(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#4caf50', '#8bc34a', '#cddc39', '#ffeb3b'];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'success-particle';
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        // Play success animation
+        function playSuccessAnimation() {
+            const scoreElement = document.getElementById('score');
+            scoreElement.style.animation = 'none';
+            setTimeout(() => {
+                scoreElement.style.animation = 'countUp 0.5s ease';
+            }, 10);
+        }
+
+        // Play error animation
+        function playErrorAnimation() {
+            const quizArea = document.getElementById('quiz-area');
+            quizArea.style.animation = 'shake 0.5s ease';
+        }
+
+        // Next question
+        function nextQuestion() {
+            loadNextQuestion();
+        }
+
+        // Skip question
+        function skipQuestion() {
+            gameState.streak = 0;
+            clearInterval(gameState.timer);
+            loadNextQuestion();
+            updateStats();
+            saveGameState();
+        }
+
+        // Show hint
+        function showHint() {
+            if (gameState.score >= 5) {
+                gameState.score -= 5;
+                gameState.hintsUsed++;
+                
+                // Create hint modal
+                const hintModal = document.createElement('div');
+                hintModal.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: white;
+                    padding: 30px;
+                    border-radius: 20px;
+                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                    z-index: 1000;
+                    animation: bounceIn 0.5s ease;
+                `;
+                hintModal.innerHTML = `
+                    <h3 style="color: #667eea; margin-bottom: 15px;">💡 Hint</h3>
+                    <p style="color: #333; margin-bottom: 20px;">${gameState.currentQuestion.hint}</p>
+                    <button onclick="this.parentElement.remove()" style="
+                        padding: 10px 20px;
+                        background: #667eea;
+                        color: white;
+                        border: none;
+                        border-radius: 10px;
+                        cursor: pointer;
+                        font-weight: bold;
+                    ">Got it!</button>
+                `;
+                document.body.appendChild(hintModal);
+                
+                updateStats();
+                saveGameState();
+            } else {
+                // Show not enough points message
+                const message = document.createElement('div');
+                message.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #f44336;
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    animation: slideIn 0.5s ease;
+                    z-index: 1000;
+                `;
+                message.textContent = 'Not enough points for a hint! (Need 5 points)';
+                document.body.appendChild(message);
+                setTimeout(() => message.remove(), 3000);
+            }
+        }
+
+        // Select category
+        function selectCategory(category) {
+            gameState.category = category;
+            
+            // Update button states
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(category) || 
+                    (category === 'all' && btn.textContent.includes('All Topics'))) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Load new question
+            clearInterval(gameState.timer);
+            loadNextQuestion();
+        }
+
+        // Update stats with animations
+        function updateStats() {
+            const elements = {
+                score: document.getElementById('score'),
+                correct: document.getElementById('correct'),
+                accuracy: document.getElementById('accuracy'),
+                streak: document.getElementById('streak')
+            };
+            
+            elements.score.textContent = gameState.score;
+            elements.correct.textContent = gameState.correct;
+            elements.streak.textContent = gameState.streak;
+            
+            const accuracy = gameState.total > 0 
+                ? Math.round((gameState.correct / gameState.total) * 100) 
+                : 0;
+            elements.accuracy.textContent = accuracy + '%';
+            
+            // Animate updated values
+            Object.values(elements).forEach(el => {
+                el.style.animation = 'none';
+                setTimeout(() => {
+                    el.style.animation = 'countUp 0.5s ease';
+                }, 10);
+            });
+        }
+
+        // Show daily complete with confetti
+        function showDailyComplete() {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('daily-complete').classList.add('show');
+            document.querySelectorAll('.controls button').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Add CSS animation for ripple
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    width: 200px;
+                    height: 200px;
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize game on load
+        window.onload = initGame;
+    </script>
+</body>
+</html>
